@@ -481,10 +481,25 @@ h1,h2,h3,p,figure,blockquote{margin:0}
 }
 
 /* Fica acima do selo "Powered by Netlify" que o Netlify coloca no canto inferior direito */
-.whats-flutuante{position:fixed;right:18px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;width:58px;height:58px;border-radius:50%;background:var(--mauve);color:#fff;display:flex;align-items:center;justify-content:center;
-  box-shadow:0 14px 30px -10px rgba(152,88,104,.75);transform:translateY(120px);opacity:0;transition:transform .6s var(--suave-ease),opacity .6s ease}
-.whats-flutuante.visivel{transform:none;opacity:1}
-.whats-flutuante::before{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid var(--mauve);animation:pulso 2.8s ease-out infinite}
+.flutuante{position:fixed;right:18px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;transform:translateY(120px);opacity:0;visibility:hidden;
+  transition:transform .6s var(--suave-ease),opacity .6s ease,visibility 0s .6s}
+.flutuante.visivel{transform:none;opacity:1;visibility:visible;transition-delay:0s}
+.flutuante__botao{position:relative;width:58px;height:58px;padding:0;border:0;border-radius:50%;background:var(--mauve);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 14px 30px -10px rgba(152,88,104,.75)}
+.flutuante__botao::before{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid var(--mauve);pointer-events:none;animation:pulso 2.8s ease-out infinite}
+.flutuante.aberto .flutuante__botao::before{animation:none;opacity:0}
+.flutuante__botao svg{position:absolute;transition:transform .4s var(--suave-ease),opacity .25s ease}
+.flutuante__fechar{opacity:0;transform:rotate(-90deg) scale(.6)}
+.flutuante.aberto .flutuante__fechar{opacity:1;transform:none}
+.flutuante.aberto .flutuante__conversa{opacity:0;transform:rotate(90deg) scale(.6)}
+/* As duas opções sobem a partir do botão */
+.flutuante__opcoes{position:absolute;right:0;bottom:calc(100% + 14px);display:flex;flex-direction:column;align-items:stretch;gap:10px;visibility:hidden;transition:visibility 0s .35s}
+.flutuante.aberto .flutuante__opcoes{visibility:visible;transition-delay:0s}
+.flutuante__opcoes a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:6px 7px 6px 20px;border-radius:999px;background:#fff;color:var(--texto);font-size:15px;white-space:nowrap;text-decoration:none;
+  box-shadow:0 14px 34px -12px rgba(88,48,60,.45);opacity:0;transform:translateY(14px) scale(.94);transform-origin:100% 100%;transition:opacity .3s ease,transform .45s var(--suave-ease)}
+.flutuante.aberto .flutuante__opcoes a{opacity:1;transform:none}
+.flutuante.aberto .flutuante__opcoes a:first-child{transition-delay:.07s}
+.flutuante__opcoes i{width:40px;height:40px;border-radius:50%;background:var(--blush);color:var(--mauve);display:flex;align-items:center;justify-content:center}
+.flutuante :focus-visible{outline:2px solid var(--mauve);outline-offset:3px}
 @keyframes pulso{from{transform:scale(1);opacity:.7}to{transform:scale(1.6);opacity:0}}
 
 /* =========================================================
@@ -496,10 +511,35 @@ h1,h2,h3,p,figure,blockquote{margin:0}
   .hero__visual{max-width:400px;gap:36px}
   .contato__painel{grid-template-columns:1fr;padding:56px 40px}
 }
-/* Até 1080px (tablets e janelas estreitas) o menu mostra só o botão, para não encavalar com a marca */
+/* Contato no computador e no tablet: horários e pagamento só escritos, sem balão, separados por uma linha fina.
+   Os horários ficam juntos no alto e o pagamento ocupa a mesma altura do mapa, ao lado dele. */
+@media (min-width:641px){
+  .contato__painel{align-items:stretch}
+  .mapa{order:2;flex:1 1 auto;min-height:210px;aspect-ratio:auto;position:relative}
+  .mapa iframe{position:absolute;inset:0}
+  .mapa__link{margin:-14px 0 0 34px;padding:4px 0}
+  .horarios{gap:14px;padding:0 0 0 44px;border-radius:0;border-left:1px solid rgba(152,88,104,.28);background:none;box-shadow:none;backdrop-filter:none}
+  .horarios dl div{padding:14px 0;border-bottom-color:rgba(152,88,104,.22)}
+  .pagamento{margin-top:auto;height:210px;padding-top:0;border-top:0;gap:6px}
+  .pagamento__chips{flex:1;flex-direction:column;flex-wrap:nowrap;gap:0}
+  .pagamento__chips span{flex:1;display:flex;align-items:center;padding:0;border-radius:0;background:none;font-size:16px;border-bottom:1px dashed rgba(152,88,104,.22)}
+  .pagamento__chips span:last-child{border-bottom:0}
+}
+@media (min-width:641px) and (max-width:980px){
+  .contato__painel{grid-template-columns:1.1fr 1fr;gap:28px;padding:44px 30px}
+  .contato__principal{gap:20px}
+  .contato__painel .titulo{font-size:36px}
+  .contato__botoes .btn{width:100%;padding:13px 16px;font-size:12px}
+  .endereco{font-size:15px}
+  .horarios{padding:0 0 0 26px}
+  .horarios__titulo h3{font-size:11px;letter-spacing:.14em}
+  .horarios dl div{font-size:14.5px;gap:8px;padding:17px 0}
+  .pagamento__chips span{font-size:14.5px}
+  .horarios dd{white-space:nowrap}
+}
+/* Até 1080px (celulares e tablets) o topo mostra só a marca: o WhatsApp já está nos botões da abertura e no botão flutuante */
 @media (max-width:1080px){
-  .menu a:not(.btn){display:none}
-  .menu .btn{margin-left:0}
+  .menu{display:none}
 }
 @media (max-width:640px){
   body{font-size:16px}
@@ -514,17 +554,23 @@ h1,h2,h3,p,figure,blockquote{margin:0}
   .marca__divisoria{display:none}
   .marca__nome{font-size:17.5px;letter-spacing:.1em}
   .marca__sub{margin-top:6px;font-size:8px;letter-spacing:.22em;white-space:nowrap}
-  /* No celular o botão do topo vira um círculo com o ícone do WhatsApp, para sobrar espaço para a marca */
-  .menu__agendar{width:46px;height:46px;min-height:46px;padding:0;flex:none}
-  .menu__agendar span{display:none}
-  .hero{padding:122px 0 72px}
-  .hero__texto{gap:24px}
-  .hero__visual{gap:32px}
+  /* Primeira tela no celular: título, frase, dois botões lado a lado e a foto logo em seguida */
+  .hero{padding:100px 0 56px}
+  .hero .container{gap:26px}
+  .hero .selo{display:none}
+  .hero__texto{gap:14px}
+  .hero__lead{font-size:15.5px;line-height:1.5}
+  .hero__botoes{width:100%;flex-wrap:nowrap;gap:8px;margin-top:4px}
+  .hero__botoes .btn{min-height:48px;padding:12px 14px;font-size:11px;letter-spacing:.05em;gap:7px;white-space:nowrap}
+  .hero__botoes .btn--cheio{flex:1 1 auto}
+  .hero__botoes .btn--contorno{flex:0 0 auto}
+  .hero__visual{gap:18px}
+  .hero__arco{aspect-ratio:1/.92}
   .numeros{padding:18px 4px;border-radius:20px}
   .numeros div{padding:0 6px}
   .numeros strong{font-size:28px}
   .numeros span{font-size:9.5px;letter-spacing:.1em}
-  .circulo{right:-8px;top:22px;width:104px;height:104px}
+  .circulo{right:-6px;top:-6px;width:88px;height:88px}
   .hero__foto::before{inset:-12px 12px 12px -12px}
   .faixa__item{font-size:21px;gap:26px;padding-right:26px}
   .abas{width:100%}
@@ -991,10 +1037,17 @@ h1,h2,h3,p,figure,blockquote{margin:0}
   </div>
 </footer>
 
-<!-- Botão flutuante do WhatsApp (aparece depois de rolar um pouco) -->
-<a class="whats-flutuante" id="whats-flutuante" data-whats href="https://wa.me/5527998502884" aria-label="Agendar pelo WhatsApp">
-  <svg aria-hidden="true" width="26" height="26"><use href="#icone-whats"/></svg>
-</a>
+<!-- Botão flutuante: abre as opções WhatsApp e Instagram (aparece depois de rolar um pouco) -->
+<div class="flutuante" id="flutuante">
+  <button class="flutuante__botao" type="button" aria-label="Falar com a Brenda" aria-expanded="false" aria-controls="flutuante-opcoes">
+    <svg class="flutuante__conversa" aria-hidden="true" width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4c-5 0-8.8 3.2-8.8 7.3 0 2.3 1.2 4.3 3.100 5.700L5.700 20.300l4-1.800c.7.1 1.500.2 2.300.2 5 0 8.800-3.300 8.800-7.400S17 4 12 4Z"/><path d="M8.300 11.400h.01M12 11.400h.01M15.700 11.400h.01" stroke-width="2.200"/></svg>
+    <svg class="flutuante__fechar" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <div class="flutuante__opcoes" id="flutuante-opcoes">
+    <a data-whats href="https://wa.me/5527998502884">Enviar mensagem<i><svg aria-hidden="true" width="20" height="20"><use href="#icone-whats"/></svg></i></a>
+    <a href="https://instagram.com/brendaricci" target="_blank" rel="noopener">Abrir Instagram<i><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"><rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="0.600"/></svg></i></a>
+  </div>
+</div>
 
 <!-- Janela da foto ampliada -->
 <dialog class="zoom" id="zoom" aria-label="Foto ampliada">
@@ -1125,11 +1178,31 @@ h1,h2,h3,p,figure,blockquote{margin:0}
 
   /* ===== Cabeçalho de vidro e botão flutuante ao rolar ===== */
   var topo = document.getElementById('topo');
-  var flutuante = document.getElementById('whats-flutuante');
+  var flutuante = document.getElementById('flutuante');
+  var botoesAbertura = document.querySelector('.hero__botoes');
+  var flutuanteBotao = flutuante.querySelector('.flutuante__botao');
+  function abrirFlutuante(abrir) {
+    flutuante.classList.toggle('aberto', abrir);
+    flutuanteBotao.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+    flutuanteBotao.setAttribute('aria-label', abrir ? 'Fechar opções' : 'Falar com a Brenda');
+  }
+  flutuanteBotao.addEventListener('click', function () {
+    abrirFlutuante(!flutuante.classList.contains('aberto'));
+  });
+  /* Fecha ao tocar fora, ao escolher uma opção ou com Esc */
+  document.addEventListener('click', function (e) {
+    if (!flutuante.contains(e.target) || e.target.closest('.flutuante__opcoes a')) abrirFlutuante(false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && flutuante.classList.contains('aberto')) { abrirFlutuante(false); flutuanteBotao.focus(); }
+  });
   function aoRolar() {
     var y = window.scrollY;
     topo.classList.toggle('rolou', y > 24);
-    flutuante.classList.toggle('visivel', y > window.innerHeight * 0.8);
+    /* O flutuante entra assim que os botões da abertura passam por trás do topo */
+    var mostrar = botoesAbertura.getBoundingClientRect().bottom < topo.offsetHeight;
+    flutuante.classList.toggle('visivel', mostrar);
+    if (!mostrar && flutuante.classList.contains('aberto')) abrirFlutuante(false);
   }
   window.addEventListener('scroll', aoRolar, { passive: true });
   aoRolar();
